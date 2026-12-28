@@ -6,6 +6,8 @@ Once a week it can make seven of them on its own.
 
 It's free and open source, and it runs on your own computer. There is no account, no subscription and no watermark.
 
+It's an open-source alternative to paid reel makers like ReelFactory, written from scratch with its own code, looks and characters. It doesn't do everything they do: there are no automatic DMs, no post statistics and no competitor research. Those would make good first contributions.
+
 ![All 100 looks](docs/looks.jpg)
 
 ## What you get
@@ -135,4 +137,4 @@ For coders there's a command line (`node bin/open-reelmaker.js help`), and a scr
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Fonts, the voice and other parts by other people are listed in [CREDITS.md](CREDITS.md). Not connected to Meta, Instagram or Anthropic.
+MIT, see [LICENSE](LICENSE). Fonts, the voice and other parts by other people are listed in [CREDITS.md](CREDITS.md). Not connected to Meta, Instagram, Anthropic or ReelFactory.
