@@ -1,0 +1,6 @@
+{
+  "title": "The empty seat",
+  "scenes": [
+    { "type": "shot", "say": "Every night, Lola set the table for one more person.", "show": { "place": "kitchen", "who": ["lola happy offers cup right", "boy happy sits left"], "frame": "medium", "time": "night" } }
+  ]
+}

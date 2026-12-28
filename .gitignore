@@ -1,0 +1,7 @@
+node_modules/
+reels/
+out/
+media/*
+!media/README.md
+.DS_Store
+*.tmp

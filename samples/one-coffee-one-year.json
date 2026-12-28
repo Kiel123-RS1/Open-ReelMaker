@@ -1,0 +1,89 @@
+{
+  "handle": "@openreelmaker",
+  "title": "One coffee, one year",
+  "style": "receipt",
+  "scenes": [
+    {
+      "type": "hook",
+      "say": "Let's print the receipt for your coffee. Not today's. The whole year's.",
+      "show": {
+        "text": "Your coffee, *all year*",
+        "picture": "☕"
+      }
+    },
+    {
+      "type": "sum",
+      "say": "One coffee is 150 pesos. Times 22 work days. That is 3,300 a month.",
+      "show": {
+        "rows": [
+          [
+            "1 coffee",
+            "₱150"
+          ],
+          [
+            "Work days",
+            "x 22"
+          ]
+        ],
+        "total": [
+          "A month",
+          "₱3,300"
+        ]
+      }
+    },
+    {
+      "type": "sum",
+      "say": "Now take that 3,300, times 12 months. That is 39,600 pesos.",
+      "show": {
+        "rows": [
+          [
+            "A month",
+            "₱3,300"
+          ],
+          [
+            "Months",
+            "x 12"
+          ]
+        ],
+        "total": [
+          "A year",
+          "₱39,600"
+        ]
+      }
+    },
+    {
+      "type": "line",
+      "say": "I'm not telling you to stop. I'm telling you what it costs.",
+      "show": {
+        "text": "Not telling you to *stop*"
+      }
+    },
+    {
+      "type": "list",
+      "say": "Pick two days for the good coffee, brew the rest, and move the difference the same day.",
+      "show": {
+        "title": "Try this",
+        "items": [
+          "*Two* good coffee days",
+          "Brew the rest",
+          "Move the *difference*"
+        ]
+      }
+    },
+    {
+      "type": "end",
+      "say": "Same coffee. You just know the price now.",
+      "show": {
+        "text": "Now you know the *price*",
+        "ask": "Save this for payday"
+      }
+    }
+  ],
+  "caption": "₱150 x 22 work days x 12 months = ₱39,600.\n\nChange the numbers to yours and see what comes out. No judgment, it's good coffee.\n\nWhat's yours?",
+  "hashtags": [
+    "budgetph",
+    "coffeelover",
+    "moneyhabits"
+  ],
+  "facts": []
+}

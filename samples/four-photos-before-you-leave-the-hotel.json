@@ -1,0 +1,60 @@
+{
+  "handle": "@openreelmaker",
+  "title": "Four photos before you leave the hotel",
+  "style": "travel",
+  "scenes": [
+    {
+      "type": "hook",
+      "say": "Take four boring photos before you leave the hotel.",
+      "show": {
+        "text": "Four *boring* photos",
+        "picture": "📷"
+      }
+    },
+    {
+      "type": "list",
+      "say": "Your room number, the front of the building, the street sign, and the nearest station.",
+      "show": {
+        "title": "Before you go out",
+        "items": [
+          "Your *room* number",
+          "The *front* of the building",
+          "The *street* sign",
+          "The nearest *station*"
+        ]
+      }
+    },
+    {
+      "type": "line",
+      "say": "Because at midnight, with five percent battery, every street looks the same.",
+      "show": {
+        "text": "At midnight, every street looks the *same*",
+        "picture": "phone-low",
+        "when": "five"
+      }
+    },
+    {
+      "type": "line",
+      "say": "And if you can't say the name of the place, you can still show a driver the picture.",
+      "show": {
+        "text": "Can't say it? *Show it*.",
+        "picture": "🚕"
+      }
+    },
+    {
+      "type": "end",
+      "say": "Pretty photos later. Boring ones first.",
+      "show": {
+        "text": "*Boring* ones first",
+        "ask": "Save this for your next trip"
+      }
+    }
+  ],
+  "caption": "Ten seconds at the hotel door, and you can always get back.\n\nTurn on offline photos too, so they open without a signal.\n\nWhat's your boring travel habit that saved you once?",
+  "hashtags": [
+    "traveltips",
+    "solotravel",
+    "firsttimetraveler"
+  ],
+  "facts": []
+}

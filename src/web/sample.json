@@ -1,0 +1,4 @@
+{ "id": "sample", "title": "Sample", "handle": "@yourname", "scenes": [
+  { "type": "hook", "say": "Your coffee costs more than your phone.", "show": { "text": "Your coffee costs more than your *phone*", "picture": "☕" } },
+  { "type": "line", "say": "You are one small habit away.", "show": { "text": "Look at the *receipt*" } }
+] }

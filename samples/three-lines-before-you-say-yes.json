@@ -1,0 +1,60 @@
+{
+  "handle": "@openreelmaker",
+  "title": "Three lines before you say yes",
+  "style": "cartolina",
+  "scenes": [
+    {
+      "type": "hook",
+      "say": "Your client is not the reason you worked for free.",
+      "show": {
+        "text": "You worked for *free*. Again.",
+        "picture": "💸"
+      }
+    },
+    {
+      "type": "line",
+      "say": "You said yes before anything was written down.",
+      "show": {
+        "text": "You said yes *too early*",
+        "picture": "🤝",
+        "when": "yes"
+      }
+    },
+    {
+      "type": "list",
+      "say": "So before the next yes, send three lines. The deadline. The number of revisions. And the downpayment.",
+      "show": {
+        "title": "Send this first",
+        "items": [
+          "The *deadline*",
+          "Number of *revisions*",
+          "The *downpayment*"
+        ]
+      }
+    },
+    {
+      "type": "versus",
+      "say": "Don't say, we can talk about it later. Say, I start when the downpayment lands.",
+      "show": {
+        "no": "We can talk later",
+        "yes": "I start when it *lands*"
+      }
+    },
+    {
+      "type": "end",
+      "say": "If they disappear, that was your answer. And you got it for free.",
+      "show": {
+        "text": "That was the *answer*",
+        "ask": "Send this to a freelancer"
+      }
+    }
+  ],
+  "caption": "Three lines, one message, sent before you open the project file:\n\nDeadline.\nNumber of revisions.\nDownpayment.\n\nSave it and paste it into your next chat.",
+  "hashtags": [
+    "freelanceph",
+    "videoeditor",
+    "clientwork"
+  ],
+  "facts": [],
+  "captionStyle": "highlighter"
+}

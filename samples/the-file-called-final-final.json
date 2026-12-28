@@ -1,0 +1,66 @@
+{
+  "handle": "@openreelmaker",
+  "title": "The file called final final",
+  "style": "toon",
+  "scenes": [
+    {
+      "type": "hook",
+      "say": "You have a file called final, final, two.",
+      "show": {
+        "text": "final_final_*2*",
+        "picture": "many-finals"
+      }
+    },
+    {
+      "type": "line",
+      "say": "And you don't know which one the client approved.",
+      "show": {
+        "text": "Which one did they *approve*?"
+      }
+    },
+    {
+      "type": "versus",
+      "say": "Stop using the word final. Put the date first, then a number.",
+      "show": {
+        "no": "poster_FINAL_final",
+        "yes": "270112_poster_*v3*"
+      }
+    },
+    {
+      "type": "list",
+      "say": "Now the newest file sits at the bottom, the oldest at the top, and nobody has to ask.",
+      "show": {
+        "title": "What you get",
+        "items": [
+          "*Newest* file at the bottom",
+          "Oldest at the top",
+          "Nobody has to *ask*"
+        ]
+      }
+    },
+    {
+      "type": "line",
+      "say": "The only file that gets to be called final, is the one you got paid for.",
+      "show": {
+        "text": "*Paid* is the only final",
+        "picture": "paid-invoice",
+        "when": "paid"
+      }
+    },
+    {
+      "type": "end",
+      "say": "So go rename that folder. I'll wait.",
+      "show": {
+        "text": "I'll *wait*.",
+        "ask": "Send this to an editor"
+      }
+    }
+  ],
+  "caption": "Date first, then what it is, then the version. 270112_poster_v3.\n\nIt sorts itself, and it still makes sense in six months.\n\nWhat's the worst file name on your desktop right now?",
+  "hashtags": [
+    "videoeditor",
+    "graphicdesigner",
+    "freelancelife"
+  ],
+  "facts": []
+}

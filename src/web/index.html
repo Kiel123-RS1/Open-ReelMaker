@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-ReelMaker</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#week">Open-ReelMaker</a>
+  <nav aria-label="Pages"><a href="#week">Week</a><a href="#make">Make</a><a href="#looks">Looks</a><a href="#channels">Channels</a><a href="#settings">Settings</a></nav>
+  <button id="stop" class="stop" type="button">Stop all posting</button>
+</header>
+<div id="work" role="status" aria-live="polite" hidden></div>
+<main id="page" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="box"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

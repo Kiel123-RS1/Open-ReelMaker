@@ -1,0 +1,78 @@
+{
+ "id": "t1",
+ "title": "Coffee",
+ "scenes": [
+  {
+   "type": "hook",
+   "say": "Your coffee costs more than your phone.",
+   "show": {
+    "text": "Your coffee costs more than your *phone*",
+    "picture": "☕"
+   }
+  },
+  {
+   "type": "sum",
+   "say": "One coffee is 150 pesos. Times 22 work days. That is 3,300 a month.",
+   "show": {
+    "rows": [
+     [
+      "1 coffee",
+      "₱150"
+     ],
+     [
+      "Work days",
+      "x 22"
+     ]
+    ],
+    "total": [
+     "A month",
+     "₱3,300"
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "say": "In a year, that is 39,600 pesos.",
+   "show": {
+    "number": "₱39,600",
+    "text": "in one year"
+   }
+  },
+  {
+   "type": "line",
+   "say": "I am not telling you to stop. I am telling you to look at the receipt.",
+   "show": {
+    "text": "Just *look* at the receipt",
+    "picture": "🧾"
+   }
+  },
+  {
+   "type": "list",
+   "say": "Pick two days for good coffee, brew the rest, and move the difference the same day.",
+   "show": {
+    "title": "Try this",
+    "items": [
+     "Two *good* coffee days",
+     "Brew the rest",
+     "Move the difference"
+    ]
+   }
+  },
+  {
+   "type": "versus",
+   "say": "Do not save what is left. Save first, then spend what is left.",
+   "show": {
+    "no": "Save what is left",
+    "yes": "Save *first*"
+   }
+  },
+  {
+   "type": "end",
+   "say": "Same coffee. Different ending.",
+   "show": {
+    "text": "Same coffee, *different ending*",
+    "ask": "Save this for payday"
+   }
+  }
+ ]
+}

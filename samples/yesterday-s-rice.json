@@ -1,0 +1,69 @@
+{
+  "handle": "@openreelmaker",
+  "title": "Yesterday's rice",
+  "style": "recipe",
+  "scenes": [
+    {
+      "type": "hook",
+      "say": "The best fried rice starts with yesterday's rice.",
+      "show": {
+        "text": "Start with *yesterday's* rice",
+        "picture": "🍚"
+      }
+    },
+    {
+      "type": "line",
+      "say": "Fresh rice is wet, so it turns to mush. Cold rice stays loose.",
+      "show": {
+        "text": "Cold rice stays *loose*"
+      }
+    },
+    {
+      "type": "list",
+      "say": "You need cold rice, a lot of garlic, oil, and salt.",
+      "show": {
+        "title": "Sinangag",
+        "items": [
+          "*Cold* rice",
+          "A lot of *garlic*",
+          "Oil",
+          "Salt"
+        ]
+      }
+    },
+    {
+      "type": "line",
+      "say": "Put the garlic in while the oil is still cool, and take it out when it turns gold.",
+      "show": {
+        "text": "Garlic into *cool* oil",
+        "picture": "🧄",
+        "when": "garlic"
+      }
+    },
+    {
+      "type": "line",
+      "say": "Then the rice goes into that same oil. Press it flat, and leave it alone until you hear it crackle.",
+      "show": {
+        "text": "Press it flat. *Leave it alone*.",
+        "picture": "rice-pan",
+        "when": "press"
+      }
+    },
+    {
+      "type": "end",
+      "say": "Garlic back on top, egg on the side. That's breakfast.",
+      "show": {
+        "text": "That's *breakfast*",
+        "ask": "Save this for tomorrow morning"
+      }
+    }
+  ],
+  "caption": "Sinangag, the way it works every time:\n\nCold rice, broken up with wet hands. Garlic in cool oil until gold, then out. Rice in, pressed flat, left alone. Salt. Garlic back on top.\n\nEgg on the side is not optional. What do you put next to yours?",
+  "hashtags": [
+    "sinangag",
+    "garlicrice",
+    "filipinofood",
+    "friedrice"
+  ],
+  "facts": []
+}

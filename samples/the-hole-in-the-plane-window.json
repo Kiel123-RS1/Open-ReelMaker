@@ -1,0 +1,63 @@
+{
+  "handle": "@openreelmaker",
+  "title": "The hole in the plane window",
+  "style": "blueprint",
+  "scenes": [
+    {
+      "type": "hook",
+      "say": "There is a tiny hole in the airplane window next to you.",
+      "show": {
+        "text": "Why is there a *hole* in the window?",
+        "picture": "plane-window"
+      }
+    },
+    {
+      "type": "line",
+      "say": "The window is made of layers, and the hole is in the middle one.",
+      "show": {
+        "text": "The hole is in the *middle* one",
+        "picture": "window-layers",
+        "when": "layers"
+      }
+    },
+    {
+      "type": "line",
+      "say": "It lets air through, so the outer layer takes the pressure, and the middle one stays as a spare.",
+      "show": {
+        "text": "The *outer* one takes the pressure",
+        "picture": "window-layers",
+        "when": "air"
+      }
+    },
+    {
+      "type": "line",
+      "say": "It also keeps the glass from fogging up. That little ring of frost? That's the hole, working.",
+      "show": {
+        "text": "And it stops the *fog*",
+        "picture": "frost-ring",
+        "when": "fogging"
+      }
+    },
+    {
+      "type": "end",
+      "say": "So next time you fly, look for it. Then tell whoever is next to you.",
+      "show": {
+        "text": "Now you can't *unsee* it",
+        "ask": "Send this to your seatmate"
+      }
+    }
+  ],
+  "caption": "It's called a breather hole, or bleed hole, and every passenger window on most airliners has one.\n\nWindow seat or aisle?",
+  "hashtags": [
+    "aviation",
+    "airplane",
+    "howitworks",
+    "avgeek"
+  ],
+  "facts": [
+    "Airliner windows have several layers, and the breather hole is in the middle one.",
+    "The hole lets the outer pane carry the cabin pressure, with the middle pane as a backup.",
+    "The hole also reduces fogging."
+  ],
+  "captionStyle": "label-maker"
+}

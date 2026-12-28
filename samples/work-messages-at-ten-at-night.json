@@ -1,0 +1,68 @@
+{
+  "handle": "@openreelmaker",
+  "title": "Work messages at ten at night",
+  "style": "podcast",
+  "voice": "heart",
+  "scenes": [
+    {
+      "type": "hook",
+      "say": "My client messaged me at ten last night, and I answered in four seconds.",
+      "show": {
+        "text": "Answered in *4 seconds*",
+        "picture": "📱"
+      }
+    },
+    {
+      "type": "line",
+      "say": "Four seconds? You just told them you're open at ten.",
+      "show": {
+        "text": "Now you're *open* at ten"
+      }
+    },
+    {
+      "type": "line",
+      "say": "I was only being nice.",
+      "show": {
+        "text": "Just being *nice*"
+      }
+    },
+    {
+      "type": "line",
+      "say": "Nice is a reply at nine in the morning. What you did was change your office hours.",
+      "show": {
+        "text": "You changed your *office hours*"
+      }
+    },
+    {
+      "type": "line",
+      "say": "So I read it, and leave it there?",
+      "show": {
+        "text": "Read it and *leave it*?"
+      }
+    },
+    {
+      "type": "line",
+      "say": "Write the reply now if it's stuck in your head. Then schedule it for the morning.",
+      "show": {
+        "text": "Write it now. *Send it at nine*.",
+        "picture": "late-clock",
+        "when": "schedule"
+      }
+    },
+    {
+      "type": "end",
+      "say": "That is annoyingly good. I'm scheduling my reply to you, too.",
+      "show": {
+        "text": "*Annoyingly* good",
+        "ask": "Send this to a fast replier"
+      }
+    }
+  ],
+  "caption": "Your reply time teaches people when you're open.\n\nMost chat and email apps can schedule a message. Write it at ten, send it at nine.\n\nWho needs to hear this one?",
+  "hashtags": [
+    "freelancers",
+    "workboundaries",
+    "podcastclips"
+  ],
+  "facts": []
+}

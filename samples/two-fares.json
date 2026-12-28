@@ -1,0 +1,207 @@
+{
+  "title": "The boy who paid two fares",
+  "style": "kwento",
+  "voiceStyle": "storyteller",
+  "scenes": [
+    {
+      "type": "shot",
+      "say": "Every morning, this boy paid for two seats on the jeepney.",
+      "show": {
+        "place": "jeep",
+        "who": [
+          "boy calm sits holds bag"
+        ],
+        "then": [
+          "boy happy sits offers coins right"
+        ],
+        "when": "paid",
+        "frame": "medium",
+        "time": "morning"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "One for him. And one for the empty seat beside him.",
+      "show": {
+        "place": "jeep",
+        "who": [
+          "boy calm sits"
+        ],
+        "then": [
+          "boy worried sits offers right"
+        ],
+        "when": "empty",
+        "frame": "wide",
+        "time": "morning"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "The driver never asked why.",
+      "show": {
+        "place": "driver",
+        "who": [
+          "driver calm drives"
+        ],
+        "then": [
+          "driver worried drives left"
+        ],
+        "when": "asked",
+        "frame": "medium",
+        "time": "morning"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "Then one rainy day it was full, and a man reached for that seat.",
+      "show": {
+        "place": "jeep",
+        "who": [
+          "boy worried sits right",
+          "father calm walks left"
+        ],
+        "then": [
+          "boy surprised sits right",
+          "father happy stands offers left"
+        ],
+        "when": "reached",
+        "frame": "wide",
+        "time": "day",
+        "weather": "rain",
+        "crowd": "yes"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "Sorry, sir. That one is for my kuya.",
+      "voiceStyle": "cartoon",
+      "show": {
+        "place": "jeep",
+        "who": [
+          "boy sad sits forward speaks"
+        ],
+        "then": [
+          "boy sad sits forward speaks holds"
+        ],
+        "when": "kuya",
+        "frame": "close",
+        "time": "day",
+        "weather": "rain"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "His big brother used to pay for both of them,",
+      "show": {
+        "place": "jeep",
+        "who": [
+          "boy happy sits right",
+          "man happy sits left"
+        ],
+        "then": [
+          "boy laughing sits right",
+          "man happy sits offers coins right"
+        ],
+        "when": "pay",
+        "frame": "wide",
+        "time": "morning"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "until he left to work on a ship.",
+      "show": {
+        "place": "shore",
+        "who": [
+          "boy sad stands right"
+        ],
+        "then": [
+          "boy crying waves right"
+        ],
+        "when": "left",
+        "frame": "wide",
+        "time": "sunset"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "Then keep your coin. Your kuya rides free.",
+      "voiceStyle": "elder",
+      "show": {
+        "place": "driver",
+        "who": [
+          "driver calm drives speaks right"
+        ],
+        "then": [
+          "driver happy sits offers coin right speaks"
+        ],
+        "when": "keep",
+        "frame": "medium",
+        "time": "day",
+        "weather": "rain"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "One year later, the boy held out two coins again.",
+      "show": {
+        "place": "jeep",
+        "who": [
+          "boy calm sits holds coins"
+        ],
+        "then": [
+          "boy proud sits offers coins right"
+        ],
+        "when": "held",
+        "frame": "medium",
+        "time": "sunset"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "But somebody was already in the seat.",
+      "show": {
+        "place": "jeep",
+        "who": [
+          "boy calm sits left",
+          "man happy sits left"
+        ],
+        "then": [
+          "boy surprised sits right",
+          "man laughing sits waves left"
+        ],
+        "when": "somebody",
+        "frame": "medium",
+        "time": "sunset"
+      }
+    },
+    {
+      "type": "shot",
+      "say": "And this time, his kuya paid for both of them.",
+      "show": {
+        "place": "jeep",
+        "who": [
+          "boy surprised sits right",
+          "man happy sits left",
+          "lola happy sits left"
+        ],
+        "then": [
+          "boy laughing sits right",
+          "man laughing sits offers coins right",
+          "lola laughing sits left"
+        ],
+        "when": "paid",
+        "frame": "wide",
+        "time": "sunset",
+        "move": "in"
+      }
+    }
+  ],
+  "caption": "Who kept a seat for you?\n\nAn original little story, drawn and voiced with Open-ReelMaker.",
+  "hashtags": [
+    "animatedstory",
+    "jeepney",
+    "kuya"
+  ],
+  "facts": []
+}
