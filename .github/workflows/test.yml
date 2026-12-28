@@ -15,4 +15,6 @@ jobs:
       - run: npm test
       - run: node bin/open-reelmaker.js sheet ${{ github.event_name == 'pull_request' && 'toon' || 'cartolina' }} --out sheet.png
       - uses: actions/upload-artifact@v4
-        with: { name: sheet-${{ matrix.os }}, path: sheet.png }
+        with:
+          name: sheet-${{ matrix.os }}
+          path: sheet.png
