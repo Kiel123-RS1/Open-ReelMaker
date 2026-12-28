@@ -1,7 +1,9 @@
 // The weekly run: writes and makes a week of reels for one channel, one per posting day.
 import { channel as getChannel, saveChannel, reels, reel as getReel, newReel, saveReel, settings, reelDir } from './store.js';
-import { styles, captions } from './pieces.js';
 import { writeScripts } from './write/writers.js';
+import { teamOn, teamScripts } from './write/team.js';
+import { choose, settled } from './write/pick.js';
+import { finalCheck } from './final-check.js';
 import { makeReel } from './make.js';
 import { nextSlots, HOUR } from './times.js';
 import { autopilot } from './approve.js';
@@ -13,28 +15,12 @@ export const takenSlots = (channelId) =>
     .filter((r) => r.channel === channelId && r.slot && BUSY.includes(r.state))
     .map((r) => r.slot);
 
-// Spreads looks and captions over the week so no two reels in a run look the same.
-export function giveLooks(scripts, ch, recent = []) {
-  const media = listMedia(),
-    pool = (ch.styles.length ? ch.styles.filter((s) => styles[s]) : Object.keys(styles)).filter(
-      (s) => !styles[s].needsMedia || media.length,
-    );
-  const used = new Map(),
-    last = new Map(recent.map((s, i) => [s, i + 1])); // looks not seen for longest come first
-  const spare = () =>
-    [...pool].sort((a, b) => (used.get(a) ?? 0) - (used.get(b) ?? 0) || (last.get(a) ?? 0) - (last.get(b) ?? 0))[0];
-  const caps = ch.captionStyles.filter((c) => captions[c]);
-  return scripts.map((s, i) => {
-    let style = pool.includes(s.style) && !used.has(s.style) ? s.style : spare();
-    used.set(style, (used.get(style) ?? 0) + 1);
-    return {
-      ...s,
-      style,
-      ...(ch.voiceStyle ? { voiceStyle: ch.voiceStyle } : {}),
-      ...(caps.length ? { captionStyle: caps[i % caps.length] } : {}),
-    };
-  });
-}
+// Settles how each reel looks and sounds. What the person chose wins, then what the writer picked for it, and no two in a run look the same.
+export const giveLooks = (scripts, ch, recent = [], want = {}, idea = '') =>
+  choose(scripts, { channel: ch, media: listMedia(), recent, fixed: settled(ch, want, idea) }).map((s, i) =>
+    // the team's voice director has already set the pace for the voice it chose
+    scripts[i].team && scripts[i].voiceStyle ? { ...s, voiceStyle: scripts[i].voiceStyle } : s,
+  );
 export const fromChannel = (ch) => ({
   channel: ch.id,
   handle: ch.handle,
@@ -46,25 +32,38 @@ export const fromChannel = (ch) => ({
   ...(ch.music ? { music: ch.music } : {}),
 });
 
-export async function writeFor(ch, { count = 1, idea = '', style = '' } = {}, ask) {
+export async function writeFor(ch, { count = 1, idea = '', ...want } = {}, ask, onStep) {
   const mine = reels().filter((r) => r.channel === ch.id),
     past = mine.map((r) => r.title),
     request = {
       count,
       idea,
-      channel: { ...ch, ...(style ? { styles: [style] } : {}) },
+      channel: ch,
+      ...want, // style, captionStyle, voiceStyle, music: whatever the person chose for this one
+      recent: mine.map((r) => r.style),
       past,
       ideas: idea ? [] : ch.ideas.slice(0, count),
       media: listMedia(),
     };
-  const got = await writeScripts(request, settings(), ask);
-  return { got, used: request.ideas, recent: mine.map((r) => r.style) };
+  const own = settings(),
+    got = !ask && teamOn(own) ? await teamScripts(request, own, { onStep }) : await writeScripts(request, own, ask);
+  return { got, used: request.ideas, recent: request.recent };
 }
 const unique = (list) => [...new Map(list.map((g) => [g.script.title.toLowerCase(), g])).values()];
 export async function makeOne(id, onStep = () => {}) {
   let r = saveReel({ ...getReel(id), state: 'making', error: null, approval: null, waits: null });
   try {
-    const made = await makeReel(r, reelDir(id), onStep);
+    const dir = reelDir(id),
+      own = settings();
+    let made = await makeReel(r, dir, onStep);
+    // a reel the team wrote is looked over by the team's checker before a person sees it
+    if (r.team && teamOn(own)) {
+      saveReel({ ...getReel(id), made });
+      const c = await finalCheck(r, made, dir, { settings: own, make: (next) => makeReel(next, dir, onStep), onStep });
+      made = c.made;
+      const { scenes, caption, hashtags, facts, team, sayAs } = c.reel;
+      saveReel({ ...getReel(id), scenes, caption, hashtags, facts, team, ...(sayAs ? { sayAs } : {}) });
+    }
     r = saveReel({ ...getReel(id), made, state: 'ready' });
   } catch (e) {
     r = saveReel({ ...getReel(id), state: 'draft', error: e.message });
@@ -78,7 +77,7 @@ export async function runWeek(channelId, onStep = () => {}, ask) {
     batch = Date.now(),
     now = Date.now();
   onStep('writing', 0, count);
-  let { got, used, recent } = await writeFor(ch, { count }, ask),
+  let { got, used, recent } = await writeFor(ch, { count }, ask, onStep),
     good = unique(got.filter((g) => !g.problems.length)),
     bad = got.filter((g) => g.problems.length);
   // Ask again for whatever is missing, once.
@@ -87,6 +86,7 @@ export async function runWeek(channelId, onStep = () => {}, ask) {
       { ...ch, ideas: ch.ideas.filter((i) => !used.includes(i)) },
       { count: count - good.length },
       ask,
+      onStep,
     ).catch(() => null);
     if (more) good = unique([...good, ...more.got.filter((g) => !g.problems.length)]);
   }

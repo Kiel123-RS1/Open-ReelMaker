@@ -2,6 +2,8 @@
 export default {
   name: 'toybox',
   title: 'Toy piano',
+  about: 'A wind-up toy piano, slightly late on purpose.',
+  goodFor: ['kids', 'christmas', 'childhood', 'playful'],
   bpm: 92,
   bars: 4,
   play(k, b) {

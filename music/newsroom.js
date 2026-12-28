@@ -2,6 +2,8 @@
 export default {
   name: 'newsroom',
   title: 'Newsroom',
+  about: 'Urgent strings-ish pulse with a teleprinter tick. Too serious for most topics, which is the joke.',
+  goodFor: ['news', 'comedy', 'warnings'],
   bpm: 120,
   bars: 4,
   play(k, b) {

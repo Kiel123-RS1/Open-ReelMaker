@@ -7,7 +7,7 @@ export default {
   title: 'Comic book',
   about: 'Panels, print dots, speech balloons and a POW when the number lands.',
   goodFor: ['comedy', 'storytelling', 'gaming', 'explainers'],
-  aka: ['comic', 'comic book', 'manga'],
+  aka: ['comic', 'comic book'],
   voiceStyle: 'hyped',
   captionAt: { y: 1000, size: 0.5 },
   step: 12,

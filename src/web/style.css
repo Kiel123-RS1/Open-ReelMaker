@@ -529,3 +529,17 @@ main:focus-visible {
 .two {
   align-items: start;
 }
+.crew {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(150px, 1.4fr) minmax(130px, auto);
+  gap: 12px 16px;
+  align-items: center;
+}
+@media (max-width: 620px) {
+  .crew {
+    grid-template-columns: 1fr 1fr;
+  }
+  .crew > span {
+    grid-column: 1 / -1;
+  }
+}

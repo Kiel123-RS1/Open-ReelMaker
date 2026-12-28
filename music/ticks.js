@@ -2,6 +2,8 @@
 export default {
   name: 'ticks',
   title: 'Ticking bass',
+  about: 'A dry little bass line and a ticking rim. Suspicious.',
+  goodFor: ['secrets', 'puzzles', 'suspense', 'money'],
   bpm: 96,
   bars: 2,
   play(k, b) {

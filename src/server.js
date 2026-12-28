@@ -7,6 +7,7 @@ import * as store from './store.js';
 import { styles, scenes, captions, languages, music, characters, drawings, voices } from './pieces.js';
 import { writers, readPasted } from './write/writers.js';
 import { buildPrompt } from './write/prompt.js';
+import { ROLES, EFFORTS, crew } from './write/team.js';
 import { checkScript, fullCaption } from './write/script.js';
 import { listMedia, MEDIA } from './media.js';
 import { haveVoice, voiceFiles } from './voice/download.js';
@@ -87,6 +88,8 @@ const api = {
   'GET state': () => ({
     settings: {
       ...pick(store.settings(), ['writer', 'stopped', 'localUrl', 'localModel', 'claudeModel']),
+      teamOn: store.settings().teamOn !== false,
+      team: crew(store.settings()),
       hasLocalKey: Boolean(store.settings().localKey),
     },
     voiceReady: haveVoice(),
@@ -116,7 +119,7 @@ const api = {
       music: all(music),
       characters: all(characters),
       drawings: all(drawings),
-      voices: all(voices),
+      voices: Object.values(voices).map((v) => pick(v, ['name', 'title', 'about', 'goodFor'])),
       scenes: Object.values(scenes).map((s) => pick(s, ['name', 'title', 'about', 'fields', 'example'])),
       languages: Object.values(languages).map((l) => ({
         name: l.name,
@@ -133,7 +136,17 @@ const api = {
   },
   'GET writer-ready': async ({ query }) => ({ ready: (await writers[query.get('name')]?.ready(store.settings())) ?? false }),
   'POST settings': ({ body }) => {
-    store.saveSettings(pick(body, ['writer', 'localUrl', 'localModel', 'localKey', 'claudeModel']));
+    const set = pick(body, ['writer', 'localUrl', 'localModel', 'localKey', 'claudeModel', 'teamOn']);
+    if (body.team)
+      set.team = Object.fromEntries(
+        Object.entries(ROLES).map(([k, r]) => {
+          const { model, effort } = body.team[k] ?? {},
+            m = String(model ?? '').trim() || r.model;
+          if (!/^[\w.[\]-]{2,60}$/.test(m)) throw new Bad(`"${m}" doesn't look like a model's name.`);
+          return [k, { model: m, effort: EFFORTS.includes(effort) ? effort : r.effort }];
+        }),
+      );
+    store.saveSettings(set);
     return {};
   },
   'POST stop': ({ body }) => {
@@ -247,11 +260,16 @@ const api = {
       count = Math.min(7, Math.max(1, +body.count || 1));
     add('write', async (step) => {
       step('writing', 0, count);
-      const { got, recent } = await writeFor(c, {
-        count,
-        idea: String(body.idea ?? '').slice(0, 4000),
-        style: styles[body.style] ? body.style : '',
-      });
+      const { got, recent } = await writeFor(
+        c,
+        {
+          count,
+          idea: String(body.idea ?? '').slice(0, 4000),
+          ...chosen(body),
+        },
+        undefined,
+        step,
+      );
       return saveNew(c, got, recent, body);
     }).then(
       (ids) => {
@@ -278,7 +296,9 @@ const api = {
       prompt: buildPrompt({
         count: Math.min(7, Math.max(1, +body.count || 1)),
         idea: body.idea,
-        channel: { ...c, ...(styles[body.style] ? { styles: [body.style] } : {}) },
+        channel: c,
+        ...chosen(body),
+        recent: mine.map((r) => r.style),
         past: mine.map((r) => r.title),
         ideas: body.idea ? [] : c.ideas,
         media: listMedia(),
@@ -321,6 +341,7 @@ const api = {
         ),
       };
     if (again && next.made) next.stale = true;
+    if (again && next.team) next.team = { ...next.team, byHand: true }; // the checker reports on it, but won't rewrite your words
     if (again || r.approval) {
       next.approval = null;
       next.state = r.made && !next.stale && !problems.length ? 'ready' : 'draft';
@@ -378,11 +399,28 @@ const queueMake = (id) => {
     { for: id },
   );
 };
+// What was picked by name on the Make page. Anything left on "whatever suits it" isn't in here.
+const chosen = (b) =>
+  Object.fromEntries(
+    [
+      ['style', styles],
+      ['captionStyle', captions],
+      ['voiceStyle', voices],
+      ['music', music],
+    ]
+      .filter(
+        ([k, set]) =>
+          set[b[k]] || (k === 'music' && b[k] === 'none') || (['captionStyle', 'music'].includes(k) && b[k] === 'own'),
+      )
+      .map(([k]) => [k, b[k]]),
+  );
 function saveNew(c, got, recent, want) {
   const looks = giveLooks(
       got.map((g) => g.script),
-      styles[want.style] ? { ...c, styles: [want.style] } : c,
+      c,
       recent,
+      chosen(want),
+      want.idea,
     ),
     slots = nextSlots(c.times, got.length, Date.now() + HOUR, takenSlots(c.id));
   return got.map(
@@ -391,7 +429,6 @@ function saveNew(c, got, recent, want) {
         ...fromChannel(c),
         ...looks[i],
         notes: g.notes,
-        ...(captions[want.captionStyle] ? { captionStyle: want.captionStyle } : {}),
         ...(g.problems.length ? { problems: g.problems } : {}),
         ...(slots[i] ? { slot: slots[i] } : {}),
       }).id,

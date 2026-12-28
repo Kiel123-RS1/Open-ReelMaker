@@ -1,5 +1,5 @@
 // What a script looks like, and the checks every script goes through before anything is made.
-import { scenes, styles, languages, captions, drawings, voices } from '../pieces.js';
+import { scenes, styles, languages, captions, drawings, voices, music } from '../pieces.js';
 
 // Reads JSON out of an answer that may have words or a code fence around it.
 export function readJson(text) {
@@ -33,6 +33,29 @@ const amount = (s) => {
   return m ? +m[0] : null;
 };
 
+// How one line is read: { speed, stress: ['words'], hold: ['words'] }. Only words that are really in the line count.
+const bare = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+export function readingOf(r, say) {
+  if (!r || typeof r !== 'object' || !say) return null;
+  const said = say.split(/\s+/).map(bare),
+    words = (l, n) =>
+      [...new Set((Array.isArray(l) ? l : []).map((w) => bare(String(w))))].filter((w) => w && said.includes(w)).slice(0, n),
+    speed = Math.min(1.15, Math.max(0.85, Number(r.speed) || 1)),
+    out = { ...(speed !== 1 ? { speed: +speed.toFixed(2) } : {}) },
+    stress = words(r.stress, 3),
+    hold = words(r.hold, 2);
+  if (stress.length) out.stress = stress;
+  if (hold.length) out.hold = hold;
+  return Object.keys(out).length ? out : null;
+}
+// Words the voice would get wrong, spelled the way they sound: { "Quiapo": "kee ah po" }
+export const sayAsOf = (o) =>
+  Object.fromEntries(
+    Object.entries(o && typeof o === 'object' && !Array.isArray(o) ? o : {})
+      .filter(([k, v]) => /^[\p{L}\p{N}'’.-]{1,40}$/u.test(k) && typeof v === 'string' && /^[\p{L}' -]{1,60}$/u.test(v))
+      .slice(0, 20),
+  );
+
 // Tidies a script and lists what is wrong with it in words a person can act on.
 export function checkScript(raw, { needHook = true } = {}) {
   const problems = [],
@@ -53,8 +76,14 @@ export function checkScript(raw, { needHook = true } = {}) {
     ['captionStyle', captions],
     ['language', languages],
     ['voiceStyle', voices],
+    ['music', music],
   ])
     if (raw[k] && set[raw[k]]) s[k] = raw[k];
+  if (raw.music === 'none') s.music = 'none';
+  if (Array.isArray(raw.media) && raw.media.length)
+    s.media = raw.media.map((m) => String(m).replace(/^.*[\\/]/, '')).slice(0, 24);
+  const say = sayAsOf(raw.sayAs);
+  if (Object.keys(say).length) s.sayAs = say;
   s.hashtags = [
     ...new Set(
       (Array.isArray(raw.hashtags) ? raw.hashtags : String(raw.hashtags ?? '').split(/[\s,]+/))
@@ -75,7 +104,10 @@ export function checkScript(raw, { needHook = true } = {}) {
     }
     const sc = { type: r.type, say: text(r.say, 420), show: {} };
     if (r.recording) sc.recording = String(r.recording);
+    if (typeof r.clip === 'string' && r.clip.trim()) sc.clip = r.clip.trim().replace(/^.*[\\/]/, ''); // which of the person's own clips plays behind it
     if (voices[r.voiceStyle]) sc.voiceStyle = r.voiceStyle; // one line in another voice: someone in the story speaking
+    const read = readingOf(r.read, sc.say);
+    if (read) sc.read = read;
     if (!sc.say) sc.seconds = Math.min(8, Math.max(1.2, Number(r.seconds) || 2.4));
     for (const [k, f] of Object.entries(type.fields)) {
       const v = r.show?.[k];

@@ -61,16 +61,29 @@ What makes a look good here:
 - **It reads on a phone,** with the bottom fifth left clear for Instagram's own buttons.
 - **It's yours.** Don't copy a creator's video, a brand or a known character.
 
+### Shorter ways to a look
+
+Files in `styles/` that start with `_` aren't looks. They are helpers that do most of the work:
+
+| Helper | For |
+| --- | --- |
+| `styles/_world.js` | a place or an object with the words on it. You draw the back, say where the words go, and what moves |
+| `styles/_clip.js` | a way to edit the person's own clips. See `styles/hype-cut.js` |
+| `styles/_film.js` | an animated story in a new material. See `styles/woodcut.js` |
+
+Give every look a `goodFor` list. That's how it gets picked for the right idea. Voices and music take one too, and captions are picked by their `about` line.
+
 ## Add to the stories
 
-Six looks play little animated films. They share one set of people, places and things, so whatever you add works in all six.
+Nineteen looks play little animated films. They share one set of people, places and things, so whatever you add works in all of them.
 
 | File | What's in it |
 | --- | --- |
 | `src/draw/places.js` | rooms and streets, drawn in layers from far to near |
 | `src/draw/people.js` | who there is, their moods (`FEELINGS`) and what they can do (`ACTIONS`) |
 | `src/draw/things.js` | what they can hold |
-| `src/draw/pens.js` | the six materials: ink, clay, shadow, pencil, thread, marker |
+| `src/draw/pens.js`, `src/draw/pens-more.js` | the materials: ink, clay, shadow, pencil, thread, marker, paper, woodcut and others |
+| `src/draw/filters.js` | what can be done to the whole picture afterwards: pixels, mosaic, two inks, comic dots |
 
 Everything is made of `pen.shape`, `pen.stroke`, `pen.limb` and `pen.mark`, never drawn straight on the canvas. That's how one kitchen can be clay in one reel and embroidery in the next. An action is one line: where the hands go, measured from the chest.
 
@@ -83,6 +96,8 @@ Copy `voices/_template.js`, then listen:
 ```
 node bin/open-reelmaker.js say yourname
 ```
+
+To send a voice through something, like a phone, a radio or a cave, set `through`. The list is in `src/voice/through.js`.
 
 ## Add a drawing
 

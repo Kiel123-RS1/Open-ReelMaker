@@ -82,11 +82,10 @@ function listen(name, lang) {
   return play;
 }
 // Picks how lines are read, with a button to hear it. '' leaves it to the look.
-function voicePicker(value, lang) {
-  const pick = select(value ?? '', [['', 'Whatever suits the look'], ...P.voices.map((v) => [v.name, v.title])]),
+function voicePicker(value, lang, none = 'Whatever suits the look', why = 'Each look has a voice that goes with it.') {
+  const pick = select(value ?? '', [['', none], ...P.voices.map((v) => [v.name, v.title])]),
     about = h('span', { class: 'small soft' }),
-    say = () =>
-      (about.textContent = P.voices.find((v) => v.name === pick.value)?.about ?? 'Each look has a voice that goes with it.');
+    say = () => (about.textContent = P.voices.find((v) => v.name === pick.value)?.about ?? why);
   const play = listen(() => pick.value, lang);
   pick.onchange = () => {
     say();
@@ -95,6 +94,17 @@ function voicePicker(value, lang) {
   play.disabled = !pick.value;
   say();
   return { pick, box: h('div', {}, h('div', { class: 'row' }, pick, play), about) };
+}
+const beds = (value, none, ...more) =>
+  select(value ?? '', [['', none], ...more, ...P.music.map((m) => [m.name, m.title]), ['none', 'No music']]);
+// A search box over a long shelf: hides what doesn't match while you type.
+function finder(items, what) {
+  const box = h('input', { type: 'search', placeholder: `Find one of ${items.length} ${what}`, 'aria-label': `Find ${what}` });
+  box.oninput = () => {
+    const q = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const [e, text] of items) e.hidden = !q.every((w) => text.toLowerCase().includes(w));
+  };
+  return box;
 }
 const plainVoices = (l, value) =>
   select(value ?? '', [['', 'The one that goes with it'], ...l.voices.map((v) => [v, v[0].toUpperCase() + v.slice(1)])]);
@@ -277,10 +287,23 @@ const pages = {
         ['', 'Whatever suits the idea'],
         ...P.styles.filter((s) => !s.needsMedia || P.media.length).map((s) => [s.name, s.title]),
       ]),
-      cap = select('', [['', "The look's own captions"], ...P.captions.map((s) => [s.name, s.title])]),
+      cap = select('', [
+        ['', 'Whatever suits it'],
+        ['own', "The look's own captions"],
+        ...P.captions.map((s) => [s.name, s.title]),
+      ]),
       paste = h('textarea', { rows: 6, placeholder: 'Paste the whole answer here' }),
       out = h('div', { class: 'stack' });
-    const want = () => ({ channel: c.id, idea: idea.value.trim(), style: style.value, captionStyle: cap.value });
+    const reads = voicePicker('', () => c.language, 'Whatever suits it', 'Picked to fit the idea and the look.'),
+      music = beds('', 'Whatever suits it', ['own', "The look's own music"]);
+    const want = () => ({
+      channel: c.id,
+      idea: idea.value.trim(),
+      style: style.value,
+      captionStyle: cap.value,
+      voiceStyle: reads.pick.value,
+      music: music.value,
+    });
     return h(
       'div',
       { class: 'stack big' },
@@ -289,7 +312,19 @@ const pages = {
         'section',
         { class: 'sheet stack' },
         field('What is it about?', idea, 'One sentence is enough. You can also paste notes or a whole post.'),
-        h('div', { class: 'two' }, field('Look', style), field('Captions', cap)),
+        h(
+          'div',
+          { class: 'two' },
+          field('Look', style),
+          field('Captions', cap),
+          field('Voice', reads.box),
+          field('Music', music),
+        ),
+        h(
+          'p',
+          { class: 'small soft' },
+          'Leave these alone and the best ones are picked for you. Pick one, or name it in the idea ("clay style, whisper voice"), and it is used exactly.',
+        ),
         h(
           'div',
           { class: 'row' },
@@ -354,8 +389,30 @@ const pages = {
         { class: 'look' + (kind === 'caption' ? ' cap' : '') },
         h('img', { src: `/look/${kind}.${s.name}.jpg`, alt: `Example of ${s.title}`, loading: 'lazy' }),
         h('b', {}, s.title),
+        s.needsMedia && h('span', { class: 'small' }, 'For your own clips'),
         h('span', { class: 'small soft' }, s.about),
       );
+    const wide = 'grid-template-columns:repeat(auto-fill,minmax(220px,1fr))',
+      text = (s) => `${s.title} ${s.about} ${(s.goodFor ?? []).join(' ')} ${s.needsMedia ? 'own clips footage' : ''}`,
+      looks = [...P.styles].sort((a, b) => !!a.needsMedia - !!b.needsMedia).map((s) => [pic('style', s), text(s)]),
+      caps = P.captions.map((s) => [pic('caption', s), text(s)]),
+      reads = P.voices.map((v) => [
+        h(
+          'div',
+          { class: 'look' },
+          h('b', {}, v.title),
+          h('span', { class: 'small soft' }, v.about),
+          h(
+            'div',
+            {},
+            listen(
+              () => v.name,
+              () => 'en',
+            ),
+          ),
+        ),
+        text(v),
+      ]);
     return h(
       'div',
       { class: 'stack big' },
@@ -366,51 +423,28 @@ const pages = {
         h(
           'p',
           { class: 'soft' },
-          `${P.styles.length} looks, ${P.captions.length} caption styles, ${P.voices.length} voice styles, ${P.music.length} music beds and ${P.characters.length} characters. Any caption style works on any look, except Loud type, which is made of captions.`,
+          `${P.styles.length} looks, ${P.captions.length} caption styles, ${P.voices.length} voice styles, ${P.music.length} music beds and ${P.characters.length} characters. Leave them alone and the best ones are picked for each reel. A few looks have captions built in, and those keep their own.`,
         ),
       ),
+      finder(looks, 'looks'),
       h(
         'section',
         { class: 'shelf' },
-        P.styles.filter((s) => !s.needsMedia).map((s) => pic('style', s)),
-        P.styles
-          .filter((s) => s.needsMedia)
-          .map((s) =>
-            h(
-              'div',
-              { class: 'look' },
-              h('div', { class: 'empty' }, 'Uses your own clips'),
-              h('b', {}, s.title),
-              h('span', { class: 'small soft' }, s.about),
-            ),
-          ),
+        looks.map(([e]) => e),
       ),
       h('h2', {}, 'Caption styles'),
+      finder(caps, 'caption styles'),
       h(
         'section',
-        { class: 'shelf', style: 'grid-template-columns:repeat(auto-fill,minmax(220px,1fr))' },
-        P.captions.map((s) => pic('caption', s)),
+        { class: 'shelf', style: wide },
+        caps.map(([e]) => e),
       ),
       h('h2', {}, 'Voice styles'),
+      finder(reads, 'voice styles'),
       h(
         'section',
-        { class: 'shelf', style: 'grid-template-columns:repeat(auto-fill,minmax(220px,1fr))' },
-        P.voices.map((v) =>
-          h(
-            'div',
-            { class: 'look' },
-            h('b', {}, v.title),
-            h('span', { class: 'small soft' }, v.about),
-            h(
-              'div',
-              {},
-              listen(
-                () => v.name,
-                () => 'en',
-              ),
-            ),
-          ),
-        ),
+        { class: 'shelf', style: wide },
+        reads.map(([e]) => e),
       ),
       h(
         'section',
@@ -503,7 +537,13 @@ const pages = {
       const l = P.languages.find((q) => q.name === lang.value);
       voices.replaceChildren(plainVoices(l, l.voices.includes(c.voice) ? c.voice : ''));
     };
-    const reads = voicePicker(c.voiceStyle, () => lang.value);
+    const reads = voicePicker(
+        c.voiceStyle,
+        () => lang.value,
+        'The best one for each reel',
+        'Every reel gets the voice that suits it.',
+      ),
+      music = beds(c.music, 'The best one for each reel');
     lang.onchange = showVoices;
     showVoices();
     const times = c.times.map((t, i) => h('input', { type: 'time', value: t, 'aria-label': days[i] })),
@@ -539,6 +579,7 @@ const pages = {
         language: lang.value,
         voice: voices.firstChild.value,
         voiceStyle: reads.pick.value,
+        music: music.value,
         styles: ticked(looks),
         captionStyles: ticked(caps),
         ideas: f.ideas.value
@@ -566,7 +607,14 @@ const pages = {
         field('Who watches', f.audience),
         field('How it should sound', f.voiceNotes, 'Words you use, words you never use, how serious or silly.'),
         field('Ideas', f.ideas, 'One per line. These are used first, then the writer finds its own.'),
-        h('div', { class: 'two' }, field('Language', lang), field('Voice style', reads.box), field('Who reads it', voices)),
+        h(
+          'div',
+          { class: 'two' },
+          field('Language', lang),
+          field('Voice style', reads.box),
+          field('Who reads it', voices),
+          field('Music', music),
+        ),
       ),
       h(
         'section',
@@ -590,10 +638,22 @@ const pages = {
         'section',
         { class: 'sheet stack' },
         h('h2', {}, 'Looks'),
-        h('p', { class: 'soft' }, 'Tick the ones this channel may use. Tick none to use them all.'),
+        h(
+          'p',
+          { class: 'soft' },
+          'Tick none and the best one is picked for every reel, never the same one twice in a week. Tick some and only those are used.',
+        ),
+        finder(
+          P.styles.filter((s) => !s.needsMedia).map((s, i) => [looks[i], `${s.title} ${s.about} ${s.goodFor.join(' ')}`]),
+          'looks',
+        ),
         h('div', { class: 'shelf', style: 'grid-template-columns:repeat(auto-fill,minmax(105px,1fr))' }, looks),
         h('h3', {}, 'Caption styles'),
-        h('p', { class: 'soft' }, "Tick some to rotate them through the week. Tick none to use each look's own captions."),
+        h('p', { class: 'soft' }, 'Tick none and each reel gets the ones that suit it. Tick some and only those are used.'),
+        finder(
+          P.captions.map((s, i) => [caps[i], `${s.title} ${s.about}`]),
+          'caption styles',
+        ),
         h('div', { class: 'shelf' }, caps),
       ),
       h(
@@ -739,6 +799,7 @@ const pages = {
             ),
           ),
       ),
+      r.team && howMade(r),
       !locked && editor(r, c),
       h(
         'section',
@@ -793,7 +854,22 @@ const pages = {
         url: h('input', { value: S.settings.localUrl ?? '', placeholder: 'http://127.0.0.1:11434/v1' }),
         model: h('input', { value: S.settings.localModel ?? '', placeholder: 'llama3.1' }),
       },
-      ready = {};
+      ready = {},
+      team = {
+        on: h('input', { type: 'checkbox', checked: S.settings.teamOn }),
+        rows: Object.fromEntries(
+          Object.entries(S.settings.team).map(([k, r]) => [
+            k,
+            {
+              model: h('input', { value: r.model, 'aria-label': `Model for the ${r.title.toLowerCase()}`, spellcheck: false }),
+              effort: select(
+                r.effort,
+                ['low', 'medium', 'high', 'xhigh', 'max'].map((e) => [e, `Effort: ${e}`]),
+              ),
+            },
+          ]),
+        ),
+      };
     const pick = P.writers.map((q) => {
       ready[q.name] = h('span', { class: 'soft small' }, 'Looking');
       get('writer-ready?name=' + q.name).then((a) => {
@@ -820,6 +896,38 @@ const pages = {
           { class: 'soft' },
           'Or neither: on the Make page you can copy the instructions into any AI chat and paste its answer back.',
         ),
+        h(
+          'div',
+          { class: 'stack' },
+          h('h3', {}, 'The team, for Claude Code'),
+          h(
+            'label',
+            { class: 'tick' },
+            team.on,
+            h(
+              'span',
+              {},
+              h('b', {}, 'Use a team of five'),
+              h('br'),
+              'One plans the week, one writes, one edits, one directs the voice, and one checks the finished video for mistakes. A week of 7 reels takes about 36 to 43 answers from your Claude plan. Switched off, it takes 1 to 8.',
+            ),
+          ),
+          h(
+            'div',
+            { class: 'crew' },
+            Object.entries(team.rows).map(([k, r]) => [
+              h(
+                'span',
+                {},
+                h('b', {}, S.settings.team[k].title),
+                h('br'),
+                h('span', { class: 'soft small' }, S.settings.team[k].does),
+              ),
+              r.model,
+              r.effort,
+            ]),
+          ),
+        ),
         h('div', { class: 'two' }, field('Address of the local model', w.url), field('Name of the local model', w.model)),
         h(
           'div',
@@ -831,6 +939,10 @@ const pages = {
                 writer: document.querySelector('[name=writer]:checked')?.value ?? 'claude',
                 localUrl: w.url.value.trim(),
                 localModel: w.model.value.trim(),
+                teamOn: team.on.checked,
+                team: Object.fromEntries(
+                  Object.entries(team.rows).map(([k, r]) => [k, { model: r.model.value.trim(), effort: r.effort.value }]),
+                ),
               }),
             'go',
             'Saved.',
@@ -880,7 +992,7 @@ function editor(r, c) {
       P.styles.filter((s) => !s.needsMedia || P.media.length).map((s) => [s.name, s.title]),
     ),
     cap = select(r.captionStyle ?? '', [['', "The look's own captions"], ...P.captions.map((s) => [s.name, s.title])]),
-    beds = select(r.music ?? '', [['', "The look's own music"], ...P.music.map((m) => [m.name, m.title]), ['none', 'No music']]),
+    bed = beds(r.music, "The look's own music"),
     l = P.languages.find((q) => q.name === (r.language ?? 'en')),
     voice = plainVoices(l, r.voice),
     reads = voicePicker(r.voiceStyle, () => l.name);
@@ -983,6 +1095,15 @@ function editor(r, c) {
         ),
         field('The voice says', h('textarea', { rows: 2, value: s.say, oninput: (e) => (s.say = e.target.value) })),
         h('div', { class: 'two' }, inputs),
+        P.styles.find((q) => q.name === r.style)?.needsMedia &&
+          P.media.length > 0 &&
+          !s.show.file &&
+          field(
+            'Clip behind it',
+            select(s.clip ?? '', [['', 'Pick one for me'], ...P.media.map((m) => [m, m])], {
+              onchange: (e) => (e.target.value ? (s.clip = e.target.value) : delete s.clip),
+            }),
+          ),
         recorder(r, i, s),
       ),
     );
@@ -998,12 +1119,12 @@ function editor(r, c) {
       scenes,
       style: look.value,
       captionStyle: cap.value || undefined,
-      music: beds.value || undefined,
+      music: bed.value || undefined,
       voice: voice.value || null,
       voiceStyle: reads.pick.value || null,
     };
     if (!cap.value) change.captionStyle = null;
-    if (!beds.value) change.music = null;
+    if (!bed.value) change.music = null;
     return send('reel', { id: r.id, change });
   };
   return h(
@@ -1020,7 +1141,7 @@ function editor(r, c) {
         field('Captions', cap),
         field('Voice style', reads.box),
         field('Who reads it', voice),
-        field('Music', beds),
+        field('Music', bed),
       ),
       h(
         'datalist',
@@ -1331,8 +1452,42 @@ async function approveAll(c, list, others) {
   toast('Approved.');
 }
 
+// What each part of the team did with this reel, for anyone who wants to know.
+function howMade(r) {
+  const t = r.team,
+    part = (title, list) =>
+      list?.length
+        ? h(
+            'div',
+            {},
+            h('b', {}, title),
+            h(
+              'ul',
+              {},
+              list.map((q) => h('li', {}, q)),
+            ),
+          )
+        : null;
+  return h(
+    'details',
+    { class: 'sheet' },
+    h('summary', {}, 'How the team made this'),
+    h(
+      'div',
+      { class: 'stack' },
+      t.plan && h('div', {}, h('b', {}, 'The plan'), h('p', { class: 'soft', style: 'white-space:pre-line' }, t.plan)),
+      part('What the editor changed', t.edits),
+      t.voice && h('p', {}, h('b', {}, 'Voice: '), nice(P.voices, t.voice)),
+      part('What the checker corrected', t.fixed),
+      t.checked && !t.left?.length && h('p', {}, h('b', {}, 'Last check: '), 'no mistakes left.'),
+    ),
+  );
+}
+
 const DOING = {
+  planning: 'Planning the reels',
   writing: 'Writing the scripts',
+  review: 'Checking for mistakes',
   voice: 'Recording the voice',
   sound: 'Mixing the sound',
   picture: 'Drawing the video',

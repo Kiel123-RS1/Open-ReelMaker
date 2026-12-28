@@ -1,1 +1,1 @@
-Put your own photos (jpg, png, webp) and clips (mp4, mov, webm) here to use them in reels. Nothing in this folder is ever committed.
+Put your own photos (jpg, png, webp) and clips (mp4, mov, webm) here to use them in reels. Name them by what's in them, like `pouring-coffee.mp4`, because the writer goes by the names. Nothing in this folder is ever committed.

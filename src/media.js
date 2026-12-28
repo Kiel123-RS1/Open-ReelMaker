@@ -14,6 +14,23 @@ export const listMedia = () =>
         .sort()
     : [];
 
+// Which of the person's clips plays in each scene of a look made for clips. What the script asks for comes first,
+// then everything in the folder in turn, starting somewhere else for every reel.
+export function giveClips(reel, files = listMedia()) {
+  const list = (reel.media ?? files).filter((f) => files.includes(f));
+  if (!list.length) return { ...reel, scenes: reel.scenes.map(({ clip, ...s }) => s) };
+  // a list in the script plays in its own order
+  let n = reel.media ? 0 : [...(reel.title ?? '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const asked = new Set(reel.scenes.map((s) => s.clip ?? s.show?.file).filter((f) => files.includes(f))),
+    rest = list.filter((f) => !asked.has(f)),
+    from = rest.length ? rest : list;
+  return {
+    ...reel,
+    media: undefined,
+    scenes: reel.scenes.map((s) => (files.includes(s.clip) || s.show?.file ? s : { ...s, clip: from[n++ % from.length] })),
+  };
+}
+
 export async function openMedia(names) {
   const out = {};
   for (const name of new Set(names.filter(Boolean))) {

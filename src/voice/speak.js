@@ -83,9 +83,10 @@ export async function speakLines(reel, style, cacheDir, onStep = () => {}) {
     const { L, voice, way } = voiceFor(reel, style, i),
       words = sc.say.split(/\s+/).filter(Boolean),
       sounds = L.sounds(words, reel.sayAs),
-      speed = reel.speed ?? way?.speed ?? 1.08;
+      read = sc.read,
+      speed = (reel.speed ?? way?.speed ?? 1.08) * (read?.speed ?? 1);
     const key = createHash('sha1')
-        .update(JSON.stringify([sounds, voice, speed, 2, ...(way ? [way] : [])]))
+        .update(JSON.stringify([sounds, voice, speed, 2, ...(way ? [way] : []), ...(read ? [read] : [])]))
         .digest('hex')
         .slice(0, 16),
       f = path.join(cacheDir, key);
@@ -100,7 +101,7 @@ export async function speakLines(reel, style, cacheDir, onStep = () => {}) {
       continue;
     }
     const { speak } = await import('./kokoro.js'),
-      r = shape(await speak({ words, sounds, voice, speed: speed / (way?.pitch ?? 1) }), 24000, way ?? {});
+      r = shape(await speak({ words, sounds, voice, speed: speed / (way?.pitch ?? 1) }), 24000, way ?? {}, read);
     writeFileSync(f + '.f32', Buffer.from(r.audio.buffer));
     writeFileSync(f + '.json', JSON.stringify(r.words));
     out.push({ audio: r.audio, rate: 24000, gap: way?.gap ?? 0, words: r.words });

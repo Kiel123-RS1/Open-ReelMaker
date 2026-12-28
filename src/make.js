@@ -8,7 +8,7 @@ import { buildTimeline, captionChunks, FPS } from './timeline.js';
 import { prepare, drawFrame } from './draw/stage.js';
 import { mix, wav } from './sound/mix.js';
 import { ffmpeg } from './ffmpeg.js';
-import { openMedia } from './media.js';
+import { openMedia, giveClips } from './media.js';
 import { checkReel } from './check.js';
 
 const stamp = (t) => {
@@ -31,10 +31,14 @@ export const fingerprint = (file) => createHash('sha256').update(readFileSync(fi
 
 // Everything up to the pictures. Also used for quick previews.
 export async function plan(reel, dir, onStep, quick = false) {
+  if (styles[reel.style]?.needsMedia) reel = giveClips(reel);
   const style = styles[reel.style] ?? Object.values(styles)[0],
     lines = quick ? quickLines(reel) : await speakLines(reel, style, path.join(dir, 'voice'), onStep),
     tl = buildTimeline(reel.scenes, lines);
-  const media = await openMedia([...reel.scenes.map((s) => s.show?.file), ...(reel.media ?? [])]);
+  const media = await openMedia([
+    ...reel.scenes.flatMap((s) => [s.show?.file, styles[reel.style]?.needsMedia && s.clip]),
+    ...(reel.media ?? []),
+  ]);
   return { ...prepare(reel, tl, media), lines };
 }
 export async function still(p, t) {
@@ -170,6 +174,7 @@ export async function makeReel(reel, dir, onStep = () => {}) {
   return {
     duration: tl.duration,
     coverAt,
+    cuts: tl.scenes.map((s) => [+s.start.toFixed(3), +s.end.toFixed(3)]),
     checks,
     made: Date.now(),
     took: Math.round((Date.now() - t0) / 1000),

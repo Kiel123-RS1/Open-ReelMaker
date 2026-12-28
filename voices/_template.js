@@ -15,4 +15,5 @@ export default {
   bright: 0, // more top end, in dB
   squash: 0, // 0 to 1: how much quiet and loud parts are evened out, like radio
   room: 0, // 0 to 1: how much of a room you hear
+  through: '', // what the voice has been through: phone, radio, megaphone, robot, cave ... all of them are in src/voice/through.js
 };

@@ -116,7 +116,12 @@ export function drawText(x, f, bx, by, { align = 'left', w = 0, base = 0.8, colo
           x.strokeStyle = x.fillStyle;
           x.lineWidth = f.size * bold;
           x.lineJoin = 'round';
-          x.strokeText(o.text, px, py);
+          // where the peso sign is drawn by hand, it's heavy enough already
+          let at = px;
+          for (const part of drawnPeso(x) ? o.text.split(/(₱)/) : [o.text]) {
+            if (part !== '₱') x.strokeText(part, at, py);
+            at += x.measureText(part).width;
+          }
         }
       }
       px += o.w + f.space;
@@ -124,13 +129,10 @@ export function drawText(x, f, bx, by, { align = 'left', w = 0, base = 0.8, colo
   });
 }
 // Fonts without a peso sign get one drawn from their own P.
-const noPeso = new Map();
+const drawnPeso = (x) => /Knewave|Marker|Gochi|League|Gloock/.test(x.font);
 export function glyphs(x, str, px, py, size) {
   if (!str.includes('₱')) return x.fillText(str, px, py);
-  const fam = x.font;
-  if (!noPeso.has(fam.replace(/^[\d.]+px/, '')))
-    noPeso.set(fam.replace(/^[\d.]+px/, ''), /Knewave|Marker|Gochi|League|Gloock/.test(fam));
-  if (!noPeso.get(fam.replace(/^[\d.]+px/, ''))) return x.fillText(str, px, py);
+  if (!drawnPeso(x)) return x.fillText(str, px, py);
   for (const part of str.split(/(₱)/)) {
     if (!part) continue;
     if (part !== '₱') {

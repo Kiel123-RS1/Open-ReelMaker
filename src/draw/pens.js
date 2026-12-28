@@ -1,6 +1,7 @@
-// Six ways to put the same drawing on the page. People and places are described once, as shapes made of
-// points. A pen decides what a shape looks like: ink, clay, a cut-out shadow, pencil, thread or marker.
+// Ways to put the same drawing on the page. People and places are described once, as shapes made of
+// points. A pen decides what a shape looks like: ink, clay, a cut-out shadow, pencil, thread, marker, and the ones in pens-more.js.
 import { rng, clamp } from './maths.js';
+import { morePens } from './pens-more.js';
 
 // ---------- shapes are lists of [x, y]
 export const oval = (cx, cy, rx, ry = rx, a = 0, n = 20) =>
@@ -561,3 +562,4 @@ export const pens = {
     return pen;
   },
 };
+Object.assign(pens, morePens({ trace, bounds, tint, rgb, wobble, move }));

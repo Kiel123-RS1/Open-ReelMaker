@@ -2,6 +2,8 @@
 export default {
   name: 'garage',
   title: 'Garage riff',
+  about: 'One fuzzy riff and a lazy beat.',
+  goodFor: ['music', 'opinions', 'youth', 'energy'],
   bpm: 100,
   bars: 2,
   play(k, b) {

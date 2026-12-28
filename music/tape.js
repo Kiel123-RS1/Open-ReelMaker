@@ -2,6 +2,8 @@
 export default {
   name: 'tape',
   title: 'Old cassette',
+  about: 'Wobbly keys off an old cassette.',
+  goodFor: ['nostalgia', 'study', 'late night', 'relationships'],
   bpm: 80,
   bars: 4,
   play(k, b) {

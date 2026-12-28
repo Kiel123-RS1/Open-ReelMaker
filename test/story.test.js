@@ -127,7 +127,8 @@ for (const [name, v] of Object.entries(voices))
       last = w.end;
     }
     assert.ok(r.audio.every((q) => Number.isFinite(q) && Math.abs(q) <= 1));
-    if (v.pause) assert.ok(r.words[1].start * (v.pitch ?? 1) > words[1].start + v.pause * 0.5, 'no breath after the comma');
+    if (v.pause)
+      assert.ok(r.words[1].start * (v.pitch ?? 1) > words[1].start + v.pause * 0.5 * (v.pitch ?? 1), 'no breath after the comma');
   });
 test('a picked voice wins over the one the look would use', () => {
   const look = styles.kwento;
@@ -144,8 +145,8 @@ test('a picked voice wins over the one the look would use', () => {
   for (const s of Object.values(styles)) if (s.voiceStyle) assert.ok(voices[s.voiceStyle], s.name);
 });
 test('the writer is told about voices, people and places', () => {
-  const p = buildPrompt({ idea: 'x', channel: { styles: ['kwento'] } });
-  for (const w of [...Object.keys(voices), ...Object.keys(places), ...Object.keys(people)]) assert.ok(p.includes(w), w);
+  const p = buildPrompt({ idea: 'a bedtime story', channel: { styles: ['kwento'] } });
+  for (const w of ['bedtime', 'storyteller', ...Object.keys(places), ...Object.keys(people)]) assert.ok(p.includes(w), w);
   assert.ok(!buildPrompt({ channel: { voiceStyle: 'calm' } }).includes('VOICES'));
 });
 

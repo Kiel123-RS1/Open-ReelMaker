@@ -2,6 +2,8 @@
 export default {
   name: 'cafe',
   title: 'Corner cafe',
+  about: 'Brushes, upright bass, warm keys.',
+  goodFor: ['food', 'coffee', 'mornings', 'lifestyle'],
   bpm: 88,
   bars: 4,
   play(k, b) {

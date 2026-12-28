@@ -24,7 +24,7 @@ const SHOTS = {
 const ease = (t) => t * t * (3 - 2 * t);
 
 /* s: the stage. o: {
-     pen          which pen: ink, clay, shadow, sketch, stitch, marker
+     pen          which pen, see pens.js and pens-more.js
      penOptions   passed on to the pen
      step         drawings per second for people (the camera moves on every frame unless `hold` is set)
      hold         true: the camera moves with the drawings too, like stop motion
@@ -61,8 +61,8 @@ export function playShot(s, shot, o = {}) {
   );
   // ---- camera
   const f = SHOTS[shot.frame] ?? SHOTS.wide,
-    k = ease(K.clamp(s.real / Math.max(1.2, s.d))),
     rt = o.hold ? now - (s.scene.start ?? 0) : s.real,
+    k = ease(K.clamp(rt / Math.max(1.2, s.d))),
     close = f.z > 2.2,
     lens =
       shot.frame === 'medium' ? [2.05, 1.38, 1.16][Math.max(0, cast.length - 1)] : f.z * (cast.length > 2 && !close ? 0.93 : 1), // two people need more room than one
@@ -94,7 +94,7 @@ export function playShot(s, shot, o = {}) {
     x.translate(-(540 + (cx - 540) * depth), -(1050 + (cy - 1050) * (depth < 1 ? 0.3 + depth * 0.7 : depth)) + bump * depth);
   };
   // ---- drawing one layer: still things are drawn once per wobble and kept
-  const boil = ['sketch', 'clay', 'stitch', 'marker'].includes(kind) && o.boil !== 1;
+  const boil = ['sketch', 'clay', 'stitch', 'marker', 'chalkline', 'brush', 'watercolour'].includes(kind) && o.boil !== 1;
   const env = (ctx, r) => ({
     time,
     t: now,
@@ -106,7 +106,7 @@ export function playShot(s, shot, o = {}) {
     sky() {
       const g = ctx.createLinearGradient(0, Y0, 0, 1300);
       if (kind === 'shadow') return;
-      if (kind === 'sketch' || kind === 'marker') return;
+      if (['sketch', 'marker', 'chalkline', 'brush', 'woodcut', 'neon'].includes(kind)) return;
       g.addColorStop(0, T.sky[0]);
       g.addColorStop(1, T.sky[1]);
       ctx.fillStyle = g;
@@ -173,7 +173,7 @@ export function playShot(s, shot, o = {}) {
   });
   moving.filter((m) => !m.over && (m.under == null || m.under >= place.layers.length)).forEach(live);
   // ---- people
-  const since = shot.then ? s.real - (shot.thenAt ?? s.d * 0.45) : -1,
+  const since = shot.then ? rt - (shot.thenAt ?? s.d * 0.45) : -1,
     held = Math.floor(since * step) / step,
     loud = s.scene.loud?.[Math.min(Math.floor(s.t * 30), (s.scene.loud?.length ?? 1) - 1)] ?? 0;
   // Nobody holds still while someone is talking about them: on each new phrase they glance, tilt or shift a little.
@@ -247,7 +247,7 @@ export function playShot(s, shot, o = {}) {
     }
     x.save();
     x.translate(spots[i] + go, place.floor - bump * 0.6);
-    if (kind !== 'shadow' && kind !== 'marker') {
+    if (!['shadow', 'marker', 'neon', 'woodcut'].includes(kind)) {
       x.fillStyle = 'rgba(48,20,44,.28)';
       x.beginPath();
       x.ellipse(0, sits ? 6 - (place.seat ?? 200) : 4, 118 * (w.tall ?? 0.9), 18, 0, 0, 7);
@@ -348,8 +348,13 @@ function rain(x, t, area, T, kind, much) {
   const r = K.rng('rain'),
     n = Math.round(170 * much),
     c =
-      { shadow: 'rgba(255,214,140,.55)', sketch: 'rgba(56,52,63,.45)', marker: 'rgba(29,95,196,.5)' }[kind] ??
-      'rgba(232,244,248,.78)';
+      {
+        shadow: 'rgba(255,214,140,.55)',
+        sketch: 'rgba(56,52,63,.45)',
+        marker: 'rgba(29,95,196,.5)',
+        woodcut: '#171310',
+        brush: 'rgba(27,26,31,.5)',
+      }[kind] ?? 'rgba(232,244,248,.78)';
   x.save();
   x.strokeStyle = c;
   x.lineCap = 'round';

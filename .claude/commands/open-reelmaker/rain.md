@@ -1,0 +1,8 @@
+---
+description: "Rain on glass. Blurred city lights through a wet window, with drops that gather and run."
+argument-hint: "[what it's about]"
+disable-model-invocation: true
+---
+The person typed `/open-reelmaker: rain $ARGUMENTS`
+
+Read `.claude/skills/open-reelmaker/SKILL.md` and follow it, using those words as what they typed.

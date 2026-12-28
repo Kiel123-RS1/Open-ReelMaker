@@ -38,6 +38,9 @@ const HELP = `Open-ReelMaker
   open-reelmaker make --idea "..."       write the script too
   open-reelmaker reel script.json        make it inside the app, where it waits for your Approve
       --channel "name"
+  open-reelmaker reel --idea "..."       write it too: plan, script, edit, voice, and a check of the finished video
+      the best look, captions, voice and music are picked for you. To choose one yourself:
+      --style kwento   --captions neon   --voice whisper   --music funk
   open-reelmaker find "cartoon cats"     which look, voice and topic those words mean
   open-reelmaker say storyteller "..."   hear a voice (writes a .wav)
   open-reelmaker still script.json       pictures of each scene, without the voice (quick)
@@ -48,6 +51,36 @@ const HELP = `Open-ReelMaker
   open-reelmaker check script.json       check a script file
   open-reelmaker list                    looks, captions, voices, music, scenes`;
 
+// What was named on the command line. Everything else is picked to suit the reel.
+async function wants() {
+  const { styles, captions, voices, music } = await import('../src/pieces.js'),
+    out = {};
+  for (const [flag, k, set, what, ...also] of [
+    ['style', 'style', styles, 'look'],
+    ['captions', 'captionStyle', captions, 'caption style', 'own'],
+    ['voice', 'voiceStyle', voices, 'voice'],
+    ['music', 'music', music, 'music', 'own', 'none'],
+  ]) {
+    const v = flags[flag];
+    if (!v || v === true) continue;
+    if (set[v] || also.includes(v)) out[k] = v;
+    else if (flag === 'voice')
+      await voiceFlag(); // one plain voice, or an error that lists them
+    else throw new Error(`There is no ${what} called "${v}". Try: ${[...also, ...Object.keys(set)].join(', ')}`);
+  }
+  return out;
+}
+async function written(ch, writeFor) {
+  const { giveLooks } = await import('../src/week.js'),
+    want = await wants(),
+    plain = want.voiceStyle ? {} : await voiceFlag(),
+    c = { ...ch, ...(plain.voice ? { voice: plain.voice } : {}) },
+    { got, recent } = await writeFor(c, { idea: flags.idea, ...want }, undefined, step),
+    [g] = got;
+  endStep();
+  if (g.problems.length) throw new Error(g.problems.join('\n'));
+  return { ...giveLooks([g.script], c, recent, want, flags.idea)[0], ...plain };
+}
 async function script(f) {
   const { checkScript } = await import('../src/write/script.js'),
     raw = JSON.parse(readFileSync(f, 'utf8')),
@@ -62,7 +95,8 @@ async function script(f) {
     ...s,
     id: path.basename(f, '.json'),
     ...(flags.style ? { style: flags.style } : {}),
-    ...(flags.captions ? { captionStyle: flags.captions } : {}),
+    ...(flags.captions ? { captionStyle: flags.captions === 'own' ? undefined : flags.captions } : {}),
+    ...(flags.music ? { music: flags.music === 'own' ? undefined : flags.music } : {}),
     ...(await voiceFlag()),
   };
 }
@@ -120,19 +154,21 @@ const commands = {
     let r;
     if (flags.idea) {
       const { writeScripts } = await import('../src/write/writers.js'),
-        { settings } = await import('../src/store.js');
+        { teamOn, teamScripts } = await import('../src/write/team.js'),
+        { settings } = await import('../src/store.js'),
+        { choose, settled } = await import('../src/write/pick.js'),
+        own = { ...settings(), ...(flags.writer ? { writer: flags.writer } : {}) },
+        ask = { count: 1, idea: flags.idea, ...(await wants()) };
       say('Writing the script');
-      const [g] = await writeScripts({ idea: flags.idea }, { ...settings(), ...(flags.writer ? { writer: flags.writer } : {}) });
+      const [g] = teamOn(own) ? await teamScripts(ask, own) : await writeScripts(ask, own);
       if (g.problems.length) throw new Error(g.problems.join('\n'));
       r = {
-        ...g.script,
+        ...choose([g.script], { fixed: settled({}, ask, flags.idea) })[0],
         id: g.script.title
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .slice(0, 40),
-        ...(flags.style ? { style: flags.style } : {}),
-        ...(flags.captions ? { captionStyle: flags.captions } : {}),
-        ...(await voiceFlag()),
+        ...(ask.voiceStyle ? {} : await voiceFlag()),
       };
     } else {
       if (!rest[0]) return say(HELP);
@@ -164,15 +200,16 @@ const commands = {
   },
   // The same as pressing "make" in the app: the finished reel waits there for a person.
   // It's only approved without one when that channel's autopilot is on, and then by autopilot's own rules.
+  // With --idea it's written first, by the team when Claude Code is the writer.
   async reel() {
-    if (!rest[0]) return say(HELP);
+    if (!rest[0] && !flags.idea) return say(HELP);
     const { newReel, reelDir } = await import('../src/store.js'),
-      { fromChannel, makeOne, takenSlots } = await import('../src/week.js'),
+      { fromChannel, makeOne, takenSlots, writeFor } = await import('../src/week.js'),
       { nextSlots, HOUR } = await import('../src/times.js'),
       { autopilot } = await import('../src/approve.js'),
       { readJson, HOME } = await import('../src/home.js'),
       ch = await whichChannel(),
-      { id, ...r } = await script(rest[0]),
+      { id, ...r } = flags.idea ? await written(ch, writeFor) : await script(rest[0]),
       [slot] = nextSlots(ch.times, 1, Date.now() + (ch.autopilot.on ? ch.autopilot.hold : 1) * HOUR, takenSlots(ch.id));
     let made = await makeOne(newReel({ ...fromChannel(ch), ...r, ...(slot ? { slot } : {}) }).id, step);
     endStep();
@@ -203,11 +240,11 @@ const commands = {
     const { understand, lookList } = await import('../src/find.js'),
       got = understand(rest.join(' '));
     if (got.look) return say(JSON.stringify(got));
+    // no look named, but something to talk about: the best look gets picked with everything else
+    if (got.topic) return say(JSON.stringify({ topic: got.topic, ...(got.voice ? { voice: got.voice } : {}) }));
     const list = lookList(),
       w = Math.max(...list.map((l) => l.type.length)) + 2;
-    say(
-      `${got.topic ? `No look matches "${got.topic}".${got.near.length ? ` These would suit it: ${got.near.join(', ')}.` : ''}` : 'Pick a look.'}\n\n${list.map((l) => `  ${l.type.padEnd(w)}${l.title}`).join('\n')}`,
-    );
+    say(`Pick a look, or just say what it's about.\n\n${list.map((l) => `  ${l.type.padEnd(w)}${l.title}`).join('\n')}`);
     process.exitCode = 2;
   },
   async say() {
@@ -224,16 +261,16 @@ const commands = {
   },
   async prompt() {
     const { buildPrompt } = await import('../src/write/prompt.js'),
-      { styles } = await import('../src/pieces.js'),
       { reels } = await import('../src/store.js'),
       ch = flags.channel ? await whichChannel() : {},
-      style = flags.style && flags.style !== true ? flags.style : null;
-    if (style && !styles[style]) throw new Error(`There is no look called "${style}". Try: ${Object.keys(styles).join(', ')}`);
+      want = await wants(),
+      plain = want.voiceStyle ? {} : await voiceFlag();
     say(
       buildPrompt({
         idea: rest.join(' '),
         count: +(flags.count ?? 1),
-        channel: { ...ch, ...(style ? { styles: [style] } : {}), ...(await voiceFlag()) },
+        channel: { ...ch, ...plain },
+        ...want,
         past: reels()
           .filter((r) => !ch.id || r.channel === ch.id)
           .map((r) => r.title),

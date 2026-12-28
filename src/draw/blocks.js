@@ -211,7 +211,8 @@ export function drawCaption(s, o = {}) {
     upper: o.upper,
     leading: 1.08,
   });
-  const wide = Math.max(...f.lines.map((l) => l.width));
+  const wide = Math.max(...f.lines.map((l) => l.width)),
+    hidden = (q) => o.reveal && s.real < c.words[q.i].start - 0.06; // not said yet
   x.save();
   x.translate(o.x ?? 540, y);
   if (o.rotate) x.rotate(o.rotate);
@@ -224,7 +225,7 @@ export function drawCaption(s, o = {}) {
     f.lines.forEach((l, li) => {
       let px = -l.width / 2;
       for (const q of l) {
-        x.strokeText(q.text, px, -f.height / 2 + li * f.leading + f.size * 0.8);
+        if (!hidden(q)) x.strokeText(q.text, px, -f.height / 2 + li * f.leading + f.size * 0.8);
         px += q.w + f.space;
       }
     });
@@ -234,8 +235,7 @@ export function drawCaption(s, o = {}) {
     align: 'center',
     w: wide,
     bold: o.bold,
-    cb: (q) =>
-      o.reveal && s.real < c.words[q.i].start - 0.06 ? false : c.words[q.i] === s.wordNow ? (o.hot ?? o.color) : o.color,
+    cb: (q) => (hidden(q) ? false : c.words[q.i] === s.wordNow ? (o.hot ?? o.color) : o.color),
   });
   K.noShadow(x);
   x.restore();

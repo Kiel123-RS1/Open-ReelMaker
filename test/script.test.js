@@ -68,10 +68,12 @@ test('answers with words or code fences around them can be read', () => {
   assert.throws(() => readJson('{"a":'), /cut off/);
   assert.throws(() => readJson('no'), /no script/i);
 });
-test('the writer is told about every scene and look', () => {
-  const p = buildPrompt({ count: 7, media: ['a.jpg'] });
+test('the writer is told about every scene, and the looks that suit the subject', () => {
+  const p = buildPrompt({ count: 7, media: ['a.jpg'], idea: 'home cooking on a budget' });
   for (const k of Object.keys(scenes)) assert.ok(p.includes(`- "${k}"`), k);
-  for (const k of Object.keys(styles)) assert.ok(p.includes(`- "${k}"`), k);
+  const offered = Object.keys(styles).filter((k) => p.includes(`- "${k}"`));
+  assert.ok(offered.length >= 21 && offered.length < 40);
+  for (const k of ['recipe', 'jam-jar', 'cook-along']) assert.ok(offered.includes(k), k);
   assert.ok(!buildPrompt({}).includes('- "footage"'));
 });
 test('a script with mistakes is sent back once', async () => {
@@ -147,8 +149,10 @@ test('seven reels get seven looks', () => {
     { styles: [], captionStyles: ['videoke', 'drum'] },
   );
   assert.equal(new Set(s.map((q) => q.style)).size, 7);
-  assert.equal(s[0].captionStyle, 'videoke');
-  assert.equal(s[3].captionStyle, 'drum');
+  // the two that were ticked share the week, apart from looks that have captions of their own
+  const caps = s.filter((q) => !styles[q.style].ownCaptions).map((q) => q.captionStyle),
+    drums = caps.filter((c) => c === 'drum').length;
+  assert.ok(caps.every((c) => ['videoke', 'drum'].includes(c)) && Math.abs(drums * 2 - caps.length) <= 1);
 });
 
 test('a picture lands on its own word, even when the line on screen is said later', () => {
@@ -164,4 +168,35 @@ test('a picture lands on its own word, even when the line on screen is said late
     );
   assert.equal(text.at, 0);
   assert.ok(Math.abs(picture.at - 2.93) < 0.01);
+});
+
+test('looks made for clips get one of the person’s clips in every scene', async () => {
+  const { giveClips } = await import('../src/media.js'),
+    files = ['a.mp4', 'b.mp4', 'c.mp4'],
+    scenes = [
+      { show: {} },
+      { show: {}, clip: 'b.mp4' },
+      { show: {}, clip: 'gone.mp4' },
+      { show: { file: 'c.mp4' } },
+      { show: {} },
+    ];
+  const got = giveClips({ title: 'Trip', scenes }, files).scenes.map((s) => s.clip ?? s.show.file);
+  assert.equal(got[1], 'b.mp4'); // what the script asks for
+  assert.equal(got[3], 'c.mp4');
+  assert.ok(got.every((c) => files.includes(c)));
+  assert.equal(got[0], 'a.mp4'); // the one nobody asked for comes before repeats
+  assert.deepEqual(
+    giveClips({ title: 'Trip', media: ['c.mp4', 'a.mp4'], scenes: [{ show: {} }, { show: {} }, { show: {} }] }, files).scenes.map(
+      (s) => s.clip,
+    ),
+    ['c.mp4', 'a.mp4', 'c.mp4'],
+  );
+  assert.ok(giveClips({ title: 'Trip', scenes }, []).scenes.every((s) => !s.clip));
+  const { script } = checkScript({
+    title: 'T',
+    scenes: [{ type: 'line', say: 'Hi there.', clip: '../../x/a.mp4', show: { text: 'Hi' } }],
+  });
+  assert.equal(script.scenes[0].clip, 'a.mp4');
+  assert.match(buildPrompt({ count: 1, media: ['a.mp4'], idea: 'a trip' }), /THEIR CLIPS/);
+  assert.doesNotMatch(buildPrompt({ count: 1, idea: 'a trip' }), /THEIR CLIPS/);
 });

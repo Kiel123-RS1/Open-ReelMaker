@@ -2,6 +2,8 @@
 export default {
   name: 'plucks',
   title: 'Muted guitar',
+  about: 'Muted guitar and a shaker. Cheerful, stays out of the way.',
+  goodFor: ['how-to', 'tips', 'explainers', 'anything'],
   bpm: 104,
   bars: 4,
   play(k, b) {

@@ -2,6 +2,8 @@
 export default {
   name: 'ukulele',
   title: 'Island strum',
+  about: 'Island strum, no whistling.',
+  goodFor: ['travel', 'summer', 'family', 'vlogs'],
   bpm: 100,
   bars: 4,
   play(k, b) {

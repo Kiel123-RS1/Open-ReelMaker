@@ -2,6 +2,8 @@
 export default {
   name: 'drums',
   title: 'Dry drums',
+  about: 'Just drums. Dry kick, clap and hats.',
+  goodFor: ['sports', 'fitness', 'fast cuts', 'cars'],
   bpm: 112,
   bars: 2,
   play(k, b) {

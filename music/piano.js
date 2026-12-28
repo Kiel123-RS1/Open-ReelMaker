@@ -2,6 +2,8 @@
 export default {
   name: 'piano',
   title: 'Open piano',
+  about: 'Slow, open piano chords.',
+  goodFor: ['reflections', 'love', 'loss', 'real estate'],
   bpm: 66,
   bars: 4,
   play(k, b) {

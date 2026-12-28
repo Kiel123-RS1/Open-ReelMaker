@@ -2,6 +2,8 @@
 export default {
   name: 'lantern',
   title: 'Night guitar',
+  about: 'Slow piano-like keys and a few guitar notes, with room for a story.',
+  goodFor: ['stories', 'family', 'memories', 'night'],
   bpm: 68,
   bars: 8,
   play(k, b) {

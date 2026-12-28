@@ -2,6 +2,8 @@
 export default {
   name: 'funk',
   title: 'Tight funk',
+  about: 'Slap-ish bass and a tight kit.',
+  goodFor: ['fashion', 'food', 'confidence', 'promos'],
   bpm: 108,
   bars: 2,
   play(k, b) {

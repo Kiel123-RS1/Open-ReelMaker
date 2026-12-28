@@ -33,7 +33,7 @@ export function prepare(reel, timeline, media = {}) {
     return out;
   });
   const canvas = K.make(K.W, K.H);
-  // One of the 20 caption styles can stand in for the look's own captions.
+  // A caption style can stand in for the look's own captions.
   const look = style.ownCaptions ? null : captions[reel.captionStyle];
   let salita = null;
   if (look && reel.captions !== false) {
@@ -110,6 +110,7 @@ export function drawFrame(p, frame) {
     footage: (() => {
       const own =
         scene.blocks.find((b) => b.kind === 'photo')?.file ??
+        reel.scenes[scene.i]?.clip ??
         (reel.media?.length ? reel.media[scene.i % reel.media.length] : null);
       return own ? (p.media[own]?.(real) ?? null) : null;
     })(),

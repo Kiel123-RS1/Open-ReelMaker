@@ -6,20 +6,25 @@ Once a week it can make seven of them on its own.
 
 It's free and open source, and it runs on your own computer. There is no account, no subscription and no watermark.
 
-![Twenty-five of the 26 looks](docs/looks.jpg)
+![All 100 looks](docs/looks.jpg)
 
 ## What you get
 
-- **26 looks.** A cartoon host, a two-person podcast, recipe card, travel postcards, comic book, 8-bit game, newspaper, chat thread, chalkboard, blueprint, magazine, market sign, receipt, crayon, old terminal, stadium board, home video, zine, big type, and one for your own clips.
-- **6 of them are animated stories,** where drawn people act out what the voice says: an animated film, clay stop motion, shadow puppets, a pencil flip book, embroidery and a self-drawing whiteboard. There are 11 people with 11 moods and 19 things they can do, in 10 places like a jeepney, a kitchen, a rooftop or a pier, with rain, wind and night light. They move on the word that matters.
-- **12 voice styles.** Calm, hyped, storyteller, news reader, podcast host, whisper, documentary, best friend, teacher, movie trailer, cartoon and grandparent. Someone inside a story can have their own voice for one line.
-- **20 caption styles.** Bus sign, karaoke, label maker, split-flap board, red pen and more. They work on every look except the big-type one.
+- **It picks for you.** Every reel gets the look, captions, voice and music that suit its idea. Name one yourself, like "clay style, whisper voice", and it uses exactly that.
+- **100 looks.** A cartoon host, a two-person podcast, recipe card, 8-bit game, newspaper, chat thread, chalkboard, receipt, train map, weather map, jeepney, sari-sari store, night drive, board game, case file, theatre, neon alley, fight poster and many more.
+- **19 of them are animated stories,** where drawn people act out what the voice says: an animated film, clay stop motion, shadow puppets, a pencil flip book, embroidery, paper cut-outs, woodcut, blow-up toys, neon tubes and more. There are 11 people with 11 moods and 19 things they can do, in 10 places like a jeepney, a kitchen, a rooftop or a pier, with rain, wind and night light. They move on the word that matters.
+- **17 of them edit your own clips:** documentary, hype cut, daily vlog, cinematic, split screen, before and after, cook-along, house tour, workout, product ad, street interview and more. Put your clips in the `media` folder and name them by what's in them, like `pouring-coffee.mp4`. The writer can't see your clips, so it goes by the names.
+- **100 voice styles.** Calm, hyped, storyteller, whisper, documentary, movie trailer, auntie, auctioneer, late-night radio, a phone call, a stadium speaker, a robot and many more. They are all mixed from one free voice, so some are close cousins. Someone inside a story can have their own voice for one line.
+- **100 caption styles.** Bus sign, karaoke, label maker, neon tube, sticky notes, typewriter, red pen and more. They work on every look except the few whose words are already part of the picture.
+- **A team of five for the scripts,** if you use Claude Code. [See below](#the-weekly-team).
 - **The voice runs on your computer.** Or record any line yourself.
 - **15 music beds and 29 sound effects** made by code, so there is nothing to license.
 - **10 drawings**, like a plane window with its hole or a pan of pressed rice, plus every emoji object, redrawn in each look's own ink, chalk, dots or pixels.
 - **3 original characters** who talk in time with the voice.
 - **More than one Instagram account.** Each has its own topic, looks and posting times.
 - **An editor pack.** Any reel can come out in parts for Premiere Pro or After Effects: picture without captions, voice, music, effects, subtitles and a cut list.
+
+![All 100 caption styles](docs/captions.jpg)
 
 ![A week of reels waiting for approval](docs/week.jpg)
 
@@ -48,9 +53,29 @@ Claude picks a topic, writes the script, looks at the pictures, makes the video 
 /open-reelmaker: clay, why ice floats, whisper
 ```
 
+Leave the style out and it picks the best one for the topic:
+
+```
+/open-reelmaker: why your rice sticks to the pot
+```
+
 Type `/open-reelmaker` and stop there to see every style in the menu. It never posts by itself, unless you have already switched autopilot on for that channel.
 
 The first reel takes longer, because the voice is downloaded once (205 MB). After that a reel took about 30 to 85 seconds to make on a small 4-core cloud computer. Animated stories took up to two minutes.
+
+## The weekly team
+
+With Claude Code as the writer, a week goes through five jobs. Each one runs on the model that suits it, at high effort:
+
+| Job | Model | What it does |
+| --- | --- | --- |
+| Planner | Opus 5.6 | finds seven different ideas and picks the look, captions, voice and music for each |
+| Writer | Sonnet 5.6 | writes each script |
+| Editor | Opus 5.6 | cuts it, sharpens it and corrects it |
+| Voice director | Sonnet 5.6 | decides how each line is read: what to lean on and where to pause. The free voice on your computer does the talking |
+| Checker | Opus 5.6 | looks through pictures of the finished video and the script for mistakes. What it can fix is fixed and looked at again. Anything else is written on the reel for you |
+
+A week takes about 30 to 45 answers from your Claude plan, so it uses more of your limits than one writer would. You can change any model or its effort, or switch the team off, in **Settings**.
 
 ## What it costs
 
@@ -82,6 +107,7 @@ Your key stays on your computer, in a file only you can read. It is sent to Meta
 
 ## Good to know
 
+- **A checker can miss things.** It sees still pictures from the video and reads the script. It can't hear.
 - **Your computer has to be on, awake and online, with Open-ReelMaker open,** when reels are made and when they go out. Instagram's API has no way to schedule a reel in advance. If a time is missed by more than an hour, it asks you for a new one instead of posting late.
 - **The voices speak English.** Filipino and Taglish are there as an experiment and have a strong accent. The free Tagalog voices we found either don't allow paid work or need a big graphics card. For those languages, record your own lines.
 - **Reels are marked as made with AI** on Instagram. You can change that per channel. Meta asks for the label when a video has a realistic AI voice.

@@ -2,6 +2,8 @@
 export default {
   name: 'bounce',
   title: 'Cartoon walk',
+  about: 'Cartoon walk: tuba-ish bass, off-beat plucks, a small bell answer.',
+  goodFor: ['comedy', 'cartoons', 'kids'],
   bpm: 118,
   bars: 4,
   play(k, b) {

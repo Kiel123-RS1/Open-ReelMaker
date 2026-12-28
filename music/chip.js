@@ -2,6 +2,8 @@
 export default {
   name: 'chip',
   title: '8-bit',
+  about: 'Two square waves and a triangle, like an old console.',
+  goodFor: ['games', 'tech', 'nostalgia'],
   bpm: 132,
   bars: 4,
   play(k, b) {

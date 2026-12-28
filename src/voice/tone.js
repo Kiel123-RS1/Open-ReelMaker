@@ -1,5 +1,6 @@
 // What happens to a line after the voice has read it: pitch, pauses, warmth and room.
 // Everything here moves the word times along with the sound, so captions stay on the word.
+import { goThrough } from './through.js';
 const db = (v) => 10 ** (v / 20);
 
 // Playing a line faster raises the voice. The line was read slower by the same amount first,
@@ -18,12 +19,15 @@ export function pitched({ audio, words }, by) {
 }
 
 // Adds a breath after commas and full stops, at the quietest point between the two words.
-export function breaths({ audio, words }, rate, extra) {
-  if (!extra) return { audio, words };
+// hold: words to rest on for a moment, whatever comes after them.
+const bare = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+export function breaths({ audio, words }, rate, extra = 0, hold = []) {
+  if (!extra && !hold.length) return { audio, words };
   const cuts = [];
   words.slice(0, -1).forEach((w, i) => {
-    const mark = w.text.match(/[.,;:!?…]["”)]?$/)?.[0]?.[0];
-    if (!mark) return;
+    const mark = w.text.match(/[.,;:!?…]["”)]?$/)?.[0]?.[0],
+      rest = hold.includes(bare(w.text)) ? 0.2 : 0;
+    if (!(mark && extra) && !rest) return;
     const from = Math.floor(Math.max(w.start, w.end - 0.06) * rate),
       to = Math.min(audio.length - 1, Math.ceil((words[i + 1].start + 0.04) * rate)),
       n = Math.round(rate * 0.01);
@@ -35,7 +39,7 @@ export function breaths({ audio, words }, rate, extra) {
       if (e < low) [low, at] = [e, k + (n >> 1)];
     }
     if (Math.sqrt(low / n) < 0.02)
-      cuts.push({ at, len: Math.round(rate * extra * (',;:'.includes(mark) ? 0.7 : 1.3)), after: i });
+      cuts.push({ at, len: Math.round(rate * (rest + (mark ? extra * (',;:'.includes(mark) ? 0.7 : 1.3) : 0))), after: i });
   });
   const out = new Float32Array(audio.length + cuts.reduce((a, c) => a + c.len, 0)),
     ease = Math.round(rate * 0.004);
@@ -57,6 +61,21 @@ export function breaths({ audio, words }, rate, extra) {
     return r;
   });
   return { audio: out, words: later };
+}
+
+// Leans on a few words: a little louder, easing in and out so it never clicks.
+export function lean({ audio, words }, rate, stress = []) {
+  if (!stress.length) return { audio, words };
+  const out = Float32Array.from(audio),
+    ease = 0.05 * rate,
+    up = db(3.2) - 1;
+  for (const w of words)
+    if (stress.includes(bare(w.text))) {
+      const a = Math.floor(w.start * rate),
+        b = Math.min(audio.length, Math.ceil(w.end * rate));
+      for (let i = a; i < b; i++) out[i] *= 1 + up * Math.min(1, (i - a) / ease, (b - i) / ease);
+    }
+  return { audio: out, words };
 }
 
 // A shelf filter: lifts everything below (low) or above (high) a frequency.
@@ -119,13 +138,14 @@ function room(a, rate, much) {
   }
   return out;
 }
-export function shape(line, rate, style = {}) {
-  let r = breaths(pitched(line, style.pitch), rate, style.pause),
+export function shape(line, rate, style = {}, read = null) {
+  let r = lean(breaths(pitched(line, style.pitch), rate, style.pause, read?.hold), rate, read?.stress),
     a = r.audio;
   if (style.warm) a = shelf(a, rate, 220, style.warm, false);
   if (style.bright) a = shelf(a, rate, 3400, style.bright, true);
   if (style.squash) a = squash(a, rate, style.squash);
   if (style.room) a = room(a, rate, style.room);
+  if (style.through) a = goThrough(a, rate, style.through);
   let top = 0;
   for (const v of a) top = Math.max(top, Math.abs(v));
   if (top > 0.98) a = a.map((v) => (v * 0.98) / top);

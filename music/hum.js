@@ -2,6 +2,8 @@
 export default {
   name: 'hum',
   title: 'Slow pulse',
+  about: 'A low electric hum with a slow pulse. For thinking.',
+  goodFor: ['thinking', 'tech', 'mysteries', 'science'],
   bpm: 84,
   bars: 4,
   play(k, b) {
